@@ -1,6 +1,19 @@
+
 package ca.uregina.ense375.bank.view;
 
+import java.util.Scanner;
+
 public class BankView {
+
+    private final Scanner scanner;
+
+    public BankView() {
+        this(new Scanner(System.in));
+    }
+
+    public BankView(Scanner scanner) {
+        this.scanner = scanner;
+    }
 
     public void displayMenu() {
         System.out.println("============================");
@@ -15,5 +28,27 @@ public class BankView {
         System.out.println("7. Transaction History");
         System.out.println("8. Logout");
         System.out.print("Enter your choice: ");
+    }
+
+    public int getMenuChoice() {
+        while (scanner.hasNextLine()) {
+            String input = scanner.nextLine().trim();
+
+            try {
+                int choice = Integer.parseInt(input);
+
+                if (choice >= 1 && choice <= 8) {
+                    return choice;
+                }
+            } catch (NumberFormatException e) {
+                // Invalid numeric input.
+            }
+
+            System.out.print(
+                "Invalid choice. Enter a number from 1 to 8: "
+            );
+        }
+
+        return -1;
     }
 }
