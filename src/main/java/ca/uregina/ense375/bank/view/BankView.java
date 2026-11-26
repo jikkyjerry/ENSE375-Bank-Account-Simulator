@@ -1,14 +1,19 @@
-===========================
-   BANK ACCOUNT SIMULATOR
-============================
+package ca.uregina.ense375.bank.view;
 
-1. Login
-2. Create Account
-3. View Balance
-4. Deposit
-5. Withdraw
-6. Transfer
-7. Transaction History
-8. Logout
+public class BankView {
 
-//jeremiah
+    public void displayMenu() {
+        System.out.println("============================");
+        System.out.println("   BANK ACCOUNT SIMULATOR");
+        System.out.println("============================");
+        System.out.println("1. Login");
+        System.out.println("2. Create Account");
+        System.out.println("3. View Balance");
+        System.out.println("4. Deposit");
+        System.out.println("5. Withdraw");
+        System.out.println("6. Transfer");
+        System.out.println("7. Transaction History");
+        System.out.println("8. Logout");
+        System.out.print("Enter your choice: ");
+    }
+}
