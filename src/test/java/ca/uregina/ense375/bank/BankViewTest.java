@@ -5,6 +5,9 @@ import ca.uregina.ense375.bank.view.BankView;
 import java.util.Scanner;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class BankViewTest {
 
@@ -73,5 +76,117 @@ class BankViewTest {
     @Test
     void testEndOfInput() {
         assertEquals(-1, readChoice(""));
+    }
+
+    @Test
+    void testGetUsername() {
+        try (Scanner scanner = new Scanner("jeremiah\n")) {
+            BankView view = new BankView(scanner);
+            assertEquals("jeremiah", view.getUsername());
+        }
+    }
+
+    @Test
+    void testUsernameWithSpaces() {
+        try (Scanner scanner = new Scanner("  jeremiah  \n")) {
+            BankView view = new BankView(scanner);
+            assertEquals("jeremiah", view.getUsername());
+        }
+    }
+
+    @Test
+    void testGetPassword() {
+        try (Scanner scanner = new Scanner("Pass123\n")) {
+            BankView view = new BankView(scanner);
+            assertEquals("Pass123", view.getPassword());
+        }
+    }
+
+    @Test
+    void testPasswordWithSpaces() {
+        try (Scanner scanner = new Scanner(" Pass123 \n")) {
+            BankView view = new BankView(scanner);
+            assertEquals(" Pass123 ", view.getPassword());
+        }
+    }
+
+    @Test
+    void testGetAccountNumber() {
+        try (Scanner scanner = new Scanner("001234\n")) {
+            BankView view = new BankView(scanner);
+            assertEquals("001234", view.getAccountNumber());
+        }
+    }
+
+    @Test
+    void testAccountNumberWithSpaces() {
+        try (Scanner scanner = new Scanner(" 001234 \n")) {
+            BankView view = new BankView(scanner);
+            assertEquals("001234", view.getAccountNumber());
+        }
+    }
+
+    @Test
+    void testUsernameEndOfInput() {
+        try (Scanner scanner = new Scanner("")) {
+            BankView view = new BankView(scanner);
+            assertNull(view.getUsername());
+        }
+    }
+
+    @Test
+    void testPasswordEndOfInput() {
+        try (Scanner scanner = new Scanner("")) {
+            BankView view = new BankView(scanner);
+            assertNull(view.getPassword());
+        }
+    }
+
+    @Test
+    void testAccountNumberEndOfInput() {
+        try (Scanner scanner = new Scanner("")) {
+            BankView view = new BankView(scanner);
+            assertNull(view.getAccountNumber());
+        }
+    }
+
+    @Test
+    void testDisplayMessage() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream originalOut = System.out;
+
+        try (Scanner scanner = new Scanner("")) {
+            System.setOut(new PrintStream(output));
+
+            BankView view = new BankView(scanner);
+            view.displayMessage("Login successful");
+
+            assertEquals(
+                "Login successful" + System.lineSeparator(),
+                output.toString()
+            );
+        } finally {
+            System.setOut(originalOut);
+        }
+    }
+
+    @Test
+    void testDisplayError() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream originalOut = System.out;
+
+        try (Scanner scanner = new Scanner("")) {
+            System.setOut(new PrintStream(output));
+
+            BankView view = new BankView(scanner);
+            view.displayError("Invalid credentials");
+
+            assertEquals(
+                "Error: Invalid credentials" + System.lineSeparator(),
+                output.toString()
+            );
+        } finally {
+            System.setOut(originalOut);
+        }
     }
 }

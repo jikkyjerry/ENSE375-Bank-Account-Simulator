@@ -51,4 +51,27 @@ public class BankView {
 
         return -1;
     }
+    
+   public String getUsername() {
+      System.out.print("Enter username: ");
+      return scanner.hasNextLine() ? scanner.nextLine().trim() : null;
+  }
+
+  public String getPassword() {
+      System.out.print("Enter password: ");
+      return scanner.hasNextLine() ? scanner.nextLine() : null;
+  }
+
+  public String getAccountNumber() {
+      System.out.print("Enter account number: ");
+      return scanner.hasNextLine() ? scanner.nextLine().trim() : null;
+  }
+
+  public void displayMessage(String message) {
+      System.out.println(message);
+  }
+
+  public void displayError(String message) {
+      System.out.println("Error: " + message);
+  }
 }
