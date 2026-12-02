@@ -49,6 +49,14 @@ JUnit 5
 - derived cases
 - results
 
+- UC1 Login
+- UC2 Create account
+- UC3 Deposit
+- UC4 Withdraw
+- UC5 Transfer
+- UC6 View transaction history
+- UC7 Invalid transaction
+
 ## 8. Path Testing - Robert
 - chosen method
 - source/CFG
@@ -68,6 +76,12 @@ JUnit 5
 - selected units
 - integration cases
 - results
+
+- IT1 successful deposit updates account
+- IT2 successful withdrawal updates balance and history
+- IT3 failed withdrawal leaves balance/history unchanged
+- IT4 transfer changes both accounts correctly
+- IT5 failed transfer leaves both accounts unchanged
 
 ## 12. Test Summary - Ethan
 Total tests
