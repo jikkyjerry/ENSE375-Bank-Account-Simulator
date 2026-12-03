@@ -147,6 +147,10 @@ Although Solution 2 improves testability and maintainability, further refinement
 #### 3.3.2 Environmental, Societal, Safety and Economic Consideration - Ethan
 #### 3.3.3 Test Cases - Ethan
 #### 3.3.4 Limitation - Robert
+- Transactions are processed sequentially in a single-user console application.
+- Accounts and histories are stored in memory.
+- Authentication and account ownership are enforced through the Controller and AccountService.
+- There is no database-backed transaction rollback mechanism for unexpected runtime failures.
 ### 4 Team Work - Jeremiah
 #### 4.1 Meeting 1
 #### 4.2 Meeting 2
