@@ -15,7 +15,9 @@ import java.math.BigDecimal;//import BigDecimal class
 
 public class AccountService {
     private final ArrayList<BankAccount> accounts = new ArrayList<BankAccount>();//list of bank accounts, initialized as an empty list
+
     public BankAccount createAccount(String accountNumber, User owner, String accountName, BigDecimal initialBalance) {
+        //check if the account number already exists
         if(getAccount(accountNumber) != null) {
             throw new IllegalArgumentException("Account number already exists");
         }
@@ -29,9 +31,10 @@ public class AccountService {
         if(initialBalance == null || initialBalance.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Initial balance cannot be null or negative");
         }
-        //create a new bank account and add it to the list of accounts
-        BankAccount newAccount = new BankAccount(accountNumber, initialBalance, owner);
+         //create a new bank account and assign its name
+        BankAccount newAccount = new BankAccount(accountNumber, initialBalance, owner, accountName);
         newAccount.setAccountName(accountName);
+        //add the new account to the list and return it
         accounts.add(newAccount);
         return newAccount;
     }
@@ -49,6 +52,8 @@ public class AccountService {
         }
         return null;//return null if the account is not found
     }
+
+    //retrieve all bank accounts owned by a specific user
     public ArrayList<BankAccount> getUserAccounts(User owner) {
         //check for illegal user
         if(owner == null) {
@@ -63,7 +68,9 @@ public class AccountService {
         }
         return userAccounts;
     }
-    public void updateAccount(BankAccount accountNumber, String newAccountName){
+
+    //update the account name for a specific bank account
+    public void updateAccount(String accountNumber, String newAccountName){
        //retrieve the bank account
         BankAccount account = getAccount(accountNumber);
 
