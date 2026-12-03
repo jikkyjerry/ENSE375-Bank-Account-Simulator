@@ -1,6 +1,7 @@
 package ca.uregina.ense375.bank.view;
 
 import java.util.Scanner;
+import java.math.BigDecimal;
 
 public class BankView {
 
@@ -64,6 +65,22 @@ public class BankView {
   public String getAccountNumber() {
       System.out.print("Enter account number: ");
       return scanner.hasNextLine() ? scanner.nextLine().trim() : null;
+  }
+
+  public BigDecimal getAmount() {
+      System.out.print("Enter amount: ");
+
+      if (!scanner.hasNextLine()) {
+         return null;
+      }
+
+      String input = scanner.nextLine().trim();
+
+      try {
+         return new BigDecimal(input);
+      } catch (NumberFormatException e) {
+         return null;
+      }
   }
 
   public void displayMessage(String message) {
