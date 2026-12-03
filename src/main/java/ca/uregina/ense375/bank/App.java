@@ -32,7 +32,7 @@ public class App {
 
         BankController controller = new BankController(
                 view,
-                authenticationService,code TESTING.md
+                authenticationService,
                 accountService,
                 transactionService
         );
