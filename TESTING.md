@@ -388,20 +388,6 @@ The complete TransactionServiceTest.java test suite was executed using Maven and
 
 The analysis is limited to the three selected conditions and four reduced decision rules. Combinations involving multiple simultaneously invalid conditions were not explicitly tested within this analysis.
 
-Notes to get rid of:
-- transferring funds example
-- conditions
-    - amount > 0
-    - source != destination
-    - source has enough balance to send the money
-- actions
-    - transfer processing
-    - reject amount
-    - reject because of insufficient funds
-- decision table
-- derived tests
-- results
-
 ## 6. State Transition Testing - Ethan
 
 ### 6.1 Function Under Test
@@ -644,11 +630,6 @@ State Transition Testing complements individual unit tests by evaluating sequenc
 The complete AuthenticationServiceTest.java test suite was executed using Maven and JUnit 5, with all 26 tests passing and no failures, errors, or skipped tests.
 
 The coverage results apply specifically to the defined authentication state transition model. Although complete state and transition coverage was achieved, every possible sequence of transitions was not evaluated. Concurrent authentication, extended session management, and production-level security testing are outside the scope of this analysis.
-- diagram
-- transitions
-- test requirements
-- test cases
-- results
 
 ## 7. Use Case Testing - Jeremiah
 
