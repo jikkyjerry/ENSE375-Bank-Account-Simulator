@@ -621,39 +621,15 @@ The def-path sets are:
 
 **Variable: account**
 
-du(1,account) = {
-
-[1,2,3],
-
-[1,2,4],
-
-[1,2,4,6]
-
-}
+du(1,account) = {[1,2,3], [1,2,4], [1,2,4,6]}
 
 **Variable: amount**
 
-du(1,amount) = {
-
-[1,2,4,5],
-
-[1,2,4,6],
-
-[1,2,4,6,7,8],
-
-[1,2,4,6,7,9]
-
-}
+du(1,amount) = {[1,2,4,5], [1,2,4,6], [1,2,4,6,7,8], [1,2,4,6,7,9]}
 
 **Variable: balance**
 
-du(6,balance) = {
-
-[6,7,8],
-
-[6,7,9]
-
-}
+du(6,balance) = {[6,7,8], [6,7,9]}
 
 ### 9.6 Def-Pair Sets
 
