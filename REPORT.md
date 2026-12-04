@@ -169,6 +169,7 @@ From a software testing perspective, the final solution provides the following a
 | Automated JUnit tests | Supports repeatable testing and regression testing. |
 
 The final solution was therefore selected because it satisfies the functional requirements while providing a modular architecture suitable for the application of the software testing techniques required by the project.
+#### 3.3.1 Components
 
 #### 3.3.2 Environmental, Societal, Safety and Economic Consideration - Ethan
 
