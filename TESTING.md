@@ -403,6 +403,247 @@ Notes to get rid of:
 - results
 
 ## 6. State Transition Testing - Ethan
+
+### 6.1 Function Under Test
+
+- Class: `AuthenticationService.java`
+- Functions:
+    - `authenticate(String username, String password)`
+    - `logout()`
+    - `isLoggedIn()`
+    - `getCurrentUser()`
+- Test suite: `AuthenticationServiceTest.java`
+- Testing technique: State Transition Testing
+- Coverage criteria:
+    - All-States Coverage
+    - All-Transitions Coverage
+
+State Transition Testing is a model-based testing technique that evaluates the behaviour of a system based on its current state and the events that cause transitions between states.
+
+The authentication functionality was selected because the outcome of an authentication attempt depends on the current state of the system. 
+
+State Transition Testing was selected to ensure that the system maintains the correct authentication state throughout repeated user interactions.
+
+### 6.2 State Identification
+
+Two states were identified within the authentication service.
+
+| State ID | State | Description | Condition |
+|---|---|---|---|
+| S0 | Logged Out | No user is currently authenticated. | `currentUser == null` |
+| S1 | Logged In | A user is currently authenticated. | `currentUser != null` |
+
+The initial state of the authentication service is S0, as no user is authenticated when the service is initialized.
+
+A successful authentication attempt causes the system to transition from S0 to S1. A logout operation causes the system to transition from S1 to S0.
+
+### 6.3 State Transition Diagram
+
+```mermaid
+stateDiagram-v2
+    [*] --> S0
+    state "S0: Logged Out" as S0
+    state "S1: Logged In" as S1
+
+    S0 --> S1: T1 - Valid login
+    S0 --> S0: T2 - Invalid login
+    S1 --> S0: T3 - Logout
+    S0 --> S0: T4 - Repeated logout
+    S1 --> S1: T5 - Additional login rejected
+```
+
+The state transition diagram represents the two identified authentication states and the five possible transitions within the selected model.
+
+### 6.4 State Transition Table
+
+| Transition ID | Initial state | Event | Expected action | Final state |
+|---|---|---|---|---|
+| T1 | S0 | Valid credentials | Authenticate user and return true | S1 |
+| T2 | S0 | Invalid credentials | Reject authentication and return false | S0 |
+| T3 | S1 | Logout | Set currentUser to null | S0 |
+| T4 | S0 | Logout | Retain null currentUser | S0 |
+| T5 | S1 | Additional login attempt | Return false and retain the authenticated user | S1 |
+
+Transitions T2, T4, and T5 are self-transitions because the system remains in its current state following the associated event.
+
+Transition T5 applies to both valid and invalid credentials because additional authentication attempts are rejected whenever a user is already logged in.
+
+### 6.5 Coverage Criteria and Test Requirements
+
+#### All-States Coverage
+
+All-States Coverage requires every identified state within the state transition model to be visited by at least one test case.
+
+TR = {S0, S1}
+
+Total state coverage requirements: 2.
+
+#### All-Transitions Coverage
+
+All-Transitions Coverage requires every identified transition within the state transition model to be executed by at least one test case.
+
+TR = {T1, T2, T3, T4, T5}
+
+Total transition coverage requirements: 5.
+
+#### Derived Test Requirements
+
+| Requirement ID | Test requirement |
+|---|---|
+| STT-01 | Verify that the authentication service is initially logged out. |
+| STT-02 | Verify that valid credentials successfully authenticate a user. |
+| STT-03 | Verify that an incorrect password does not authenticate a user. |
+| STT-04 | Verify that an unregistered username does not authenticate a user. |
+| STT-05 | Verify that logout clears the authenticated user. |
+| STT-06 | Verify that logout while already logged out does not change the authentication state. |
+| STT-07 | Verify that an additional valid login attempt does not replace the currently authenticated user. |
+| STT-08 | Verify that an additional invalid login attempt does not affect the currently authenticated user. |
+| STT-09 | Verify that a different user can successfully authenticate following logout. |
+| STT-10 | Verify that a valid login attempt is accepted following an unsuccessful login attempt. |
+
+#### Test Case Selection
+
+- STT-01 was selected to ensure that no user is authenticated when the system is initialized.
+- STT-02 was selected to verify the primary authentication functionality.
+- STT-03 and STT-04 were selected to evaluate different causes of unsuccessful authentication.
+- STT-05 was selected to ensure that authentication information is cleared following logout.
+- STT-06 was selected to ensure that unnecessary logout operations do not corrupt the authentication state.
+- STT-07 was selected to prevent an authenticated user from being replaced without first logging out.
+- STT-08 was selected to ensure that unsuccessful authentication attempts do not terminate or modify an existing authenticated session.
+- STT-09 was selected to ensure that repeated authentication cycles work correctly and that a different user can authenticate following logout.
+- STT-10 was selected to ensure that previous unsuccessful login attempts do not prevent subsequent valid authentication.
+
+### 6.6 Test Cases and Results
+
+The authentication service is reinitialized before each test case using the JUnit `@BeforeEach` annotation.
+
+Two registered users are provided to the authentication service.
+
+| User | Username | Password |
+|---|---|---|
+| User 1 | demo | Pass123 |
+| User 2 | ethan | Pass456 |
+
+All credentials used in the test suite are simulated credentials.
+
+| Test ID | Event sequence | Transitions | Expected final state | Actual final state | Status |
+|---|---|---|---|---|---|
+| STT-01 | Initialize authentication service | None | S0 | S0 | PASS |
+| STT-02 | Valid login | T1 | S1 | S1 | PASS |
+| STT-03 | Login with incorrect password | T2 | S0 | S0 | PASS |
+| STT-04 | Login with unknown username | T2 | S0 | S0 | PASS |
+| STT-05 | Valid login, logout | T1, T3 | S0 | S0 | PASS |
+| STT-06 | Logout while logged out | T4 | S0 | S0 | PASS |
+| STT-07 | Valid login, additional valid login | T1, T5 | S1 | S1 | PASS |
+| STT-08 | Valid login, additional invalid login | T1, T5 | S1 | S1 | PASS |
+| STT-09 | Valid login, logout, login as another user | T1, T3, T1 | S1 | S1 | PASS |
+| STT-10 | Invalid login, valid login | T2, T1 | S1 | S1 | PASS |
+
+The following table identifies the expected and actual authenticated users following each test case.
+
+| Test ID | Expected current user | Actual current user |
+|---|---|---|
+| STT-01 | null | null |
+| STT-02 | User 1 | User 1 |
+| STT-03 | null | null |
+| STT-04 | null | null |
+| STT-05 | null | null |
+| STT-06 | null | null |
+| STT-07 | User 1 | User 1 |
+| STT-08 | User 1 | User 1 |
+| STT-09 | User 2 | User 2 |
+| STT-10 | User 1 | User 1 |
+
+Verifying the identity of the authenticated user is particularly important for STT-07, STT-08, and STT-09. Checking only whether a user is logged in would not identify faults where the currently authenticated user was incorrectly replaced or retained.
+
+The `assertLoggedOut()` helper method within `AuthenticationServiceTest.java` verifies that both the login status is false and the current user is null.
+
+### 6.7 JUnit Test Mapping
+
+| Test ID | JUnit test method |
+|---|---|
+| STT-01 | `testInitiallyLoggedOut()` |
+| STT-02 | `testValidLogin()` |
+| STT-03 | `testIncorrectPassword()` |
+| STT-04 | `testIncorrectUsername()` |
+| STT-05 | `testLogoutAfterSuccessfulLogin()` |
+| STT-06 | `testLogoutWhileAlreadyLoggedOut()` |
+| STT-07 | `testLoginWhileAlreadyLoggedIn()` |
+| STT-08 | `testInvalidLoginWhileAlreadyLoggedIn()` |
+| STT-09 | `testLoginAfterLogout()` |
+| STT-10 | `testValidLoginAfterFailedLogin()` |
+
+Existing automated test cases from `AuthenticationServiceTest.java` were reused to satisfy the State Transition Testing requirements. This avoids unnecessary duplication of automated test cases.
+
+Execution command:
+
+`mvn test -Dtest=AuthenticationServiceTest`
+
+The complete authentication test suite was executed using Maven and JUnit 5. All 26 tests passed successfully, including the ten selected State Transition Testing test cases.
+
+### 6.8 State and Transition Coverage
+
+| Test ID | States visited | Transitions executed |
+|---|---|---|
+| STT-01 | S0 | None |
+| STT-02 | S0, S1 | T1 |
+| STT-03 | S0 | T2 |
+| STT-04 | S0 | T2 |
+| STT-05 | S0, S1 | T1, T3 |
+| STT-06 | S0 | T4 |
+| STT-07 | S0, S1 | T1, T5 |
+| STT-08 | S0, S1 | T1, T5 |
+| STT-09 | S0, S1 | T1, T3 |
+| STT-10 | S0, S1 | T2, T1 |
+
+#### Transition Mapping
+
+| Transition ID | Corresponding test cases |
+|---|---|
+| T1 | STT-02, STT-05, STT-07, STT-08, STT-09, STT-10 |
+| T2 | STT-03, STT-04, STT-10 |
+| T3 | STT-05, STT-09 |
+| T4 | STT-06 |
+| T5 | STT-07, STT-08 |
+
+Coverage is calculated as:
+
+Coverage = (Satisfied test requirements / Total test requirements) × 100%
+
+All-States Coverage = (2 / 2) × 100% = 100%
+
+All-Transitions Coverage = (5 / 5) × 100% = 100%
+
+| Coverage criterion | Requirements | Satisfied | Coverage |
+|---|---:|---:|---:|
+| All-States Coverage | 2 | 2 | 100% |
+| All-Transitions Coverage | 5 | 5 | 100% |
+
+The coverage percentages were determined through manual analysis of the state transition model and mapping of the successfully executed JUnit test cases to the corresponding states and transitions.
+
+### 6.9 Summary
+
+| Metric | Result |
+|---|---:|
+| Identified states | 2 |
+| Identified transitions | 5 |
+| Selected test cases | 10 |
+| Test cases executed | 10 |
+| Test cases passed | 10 |
+| Test cases failed | 0 |
+| State requirements satisfied | 2 |
+| Transition requirements satisfied | 5 |
+| All-States Coverage | 100% |
+| All-Transitions Coverage | 100% |
+| Test pass rate | 100% |
+
+All ten selected State Transition Testing test cases passed successfully. The results demonstrate that the authentication service correctly transitions between logged-in and logged-out states and maintains the appropriate authentication information following valid and invalid operations.
+
+State Transition Testing complements individual unit tests by evaluating sequences of operations and verifying that previous operations do not negatively affect subsequent authentication attempts.
+
+The complete AuthenticationServiceTest.java test suite was executed using Maven and JUnit 5, with all 26 tests passing and no failures, errors, or skipped tests.
+
+The coverage results apply specifically to the defined authentication state transition model. Although complete state and transition coverage was achieved, every possible sequence of transitions was not evaluated. Concurrent authentication, extended session management, and production-level security testing are outside the scope of this analysis.
 - diagram
 - transitions
 - test requirements
