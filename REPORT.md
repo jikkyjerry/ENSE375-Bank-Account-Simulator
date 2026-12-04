@@ -172,6 +172,14 @@ The final solution was therefore selected because it satisfies the functional re
 #### 3.3.1 Components
 
 #### 3.3.2 Environmental, Societal, Safety and Economic Consideration - Ethan
+Environmental:
+The Bank Account Simulator does not make use of any servers, heavy computation, or external databases. Tests are created for efficiency and executed as such, reducing resources requied while operating the Banking Simulator. There is very little environmental considerations in relation to this program.
+Societal:
+The Bank Account Simulator represents a simple version of a true banking system, oriented around class content. Its simple and easy to use, not requiring users to have heavy technical experience. Validation was implemented throughout the Banking Simulator to prevent unwanted transations and authentication.
+Safety:
+Despite this program being related to bank accounts, it is a simulator and therefor does not have safety concerns that would be tied to real-world financials. However, reliability was kept in mind when developing and implementing validation. We made use of imports such as BigDecimal to ensure values were consistent accross all functionality. To ensure reliability, we implemented over 100 test cases to snuff out faults and ensure the program continues to function as intended. It should be noted that this does not necessaryily guarentee a faultless Bank Account Simulator.
+Economic:
+The development of Bank Account Similator was performed with free software development and testing tools, including Jave, JUnit 5, GitHub, VisualStudio, and Maven, as used in the class/lab. This software allowed complete avoidance of paid software. The implementation of automated testing reduced fault identification and code verification time, ensuring efficient use of resources. We also impelmented a "modular" design, allowing segmented testing of various components of the application and their associated modification.
 
 #### 3.3.3 Test Cases and Results
 
@@ -226,8 +234,6 @@ These results demonstrate that the application successfully satisfies the scenar
 Detailed test requirements, individual test cases, control-flow graphs, data-flow analysis, coverage criteria, and results for the selected testing techniques are documented separately in [TESTING.md](TESTING.md).
 
 #### 3.3.4 Limitation - Robert
-
-### 3.3.4 Limitations
 
 Although the Bank Account Simulator satisfies the intended functional requirements, the final solution has several limitations due to the scope of the project.
 
