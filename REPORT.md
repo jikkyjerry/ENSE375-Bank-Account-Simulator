@@ -144,8 +144,86 @@ Despite these improvements, Solution 2 still has some limitations:
 Although Solution 2 improves testability and maintainability, further refinement and testing will be necessary before selecting and implementing the final solution.
 
 ### 3.3 Final Solution - All of Us
+
+The final solution is a Java-based Bank Account Simulator that follows the Model-View-Controller (MVC) architectural pattern with an additional service layer. The application supports user authentication, bank account creation, deposits, withdrawals, transfers, balance inquiries, and transaction history retrieval.
+
+The final solution was selected because it provides improved testability, modularity, maintainability, and reliability compared to the previously proposed solutions. Each component has a clearly defined responsibility, reducing dependencies between classes and allowing individual components to be tested independently.
+
+One of the main improvements is the separation of transaction validation from transaction execution. The `TransactionValidator` determines whether a requested transaction is valid without modifying account balances or transaction history. The `TransactionService` executes the transaction only after successful validation. This separation simplifies the identification of test requirements and allows both valid and invalid transaction scenarios to be tested independently.
+
+Account ownership is maintained through the `User` class rather than storing ownership information in multiple components. This reduces coupling and simplifies account creation, retrieval, and unit testing. Authentication and account retrieval are coordinated through the Controller to restrict banking operations to the authenticated user's accounts.
+
+The application also uses `BigDecimal` for monetary calculations to avoid floating-point precision errors. Additional validation within the `BankAccount` class protects account balances from invalid modifications.
+
+From a software testing perspective, the final solution provides the following advantages:
+
+| Design characteristic | Testing advantage |
+|---|---|
+| Separation of responsibilities | Individual components can be tested independently. |
+| Separate transaction validator | Simplifies specification-based and structural testing. |
+| Separate transaction service | Allows verification of balance changes and transaction history. |
+| Reduced coupling | Reduces the number of dependencies required during testing. |
+| Explicit transaction results | Provides clearly defined expected outputs for assertions. |
+| Authentication state management | Supports state transition testing. |
+| Modular service layer | Supports integration testing between components. |
+| Automated JUnit tests | Supports repeatable testing and regression testing. |
+
+The final solution was therefore selected because it satisfies the functional requirements while providing a modular architecture suitable for the application of the software testing techniques required by the project.
+
 #### 3.3.2 Environmental, Societal, Safety and Economic Consideration - Ethan
-#### 3.3.3 Test Cases - Ethan
+
+#### 3.3.3 Test Cases and Results
+
+The Bank Account Simulator was tested using automated JUnit 5 test suites executed through Maven. Test cases were designed to verify both the expected functionality of individual components and the interactions between components.
+
+Test-driven development was applied during the development of selected components. Test cases were written before implementing the corresponding functionality, executed to identify failures, and executed again after implementation to verify that the expected behaviour was achieved. Additional developer and regression tests were used to verify existing functionality.
+
+The test suites covered the following components:
+
+| Component             | Testing focus                                                                                  |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| Transaction           | Transaction information and readable transaction descriptions                                  |
+| BankAccount           | Account creation, balance modification, monetary precision, and transaction history            |
+| TransactionValidator  | Valid and invalid transaction requests                                                         |
+| TransactionService    | Transaction execution, balance changes, transaction records, and preservation of account state |
+| AuthenticationService | Credential validation, authentication states, and session management                           |
+| AccountService        | Account creation, account retrieval, duplicate account numbers, and account ownership          |
+
+The following formal software testing techniques were selected to evaluate the application:
+
+| Testing technique         | Application                                                             |
+| ------------------------- | ----------------------------------------------------------------------- |
+| Boundary Value Analysis   | Withdrawal amount boundaries                                            |
+| Equivalence Class Testing | Valid and invalid withdrawal input classes                              |
+| Decision Table Testing    | Conditions governing fund transfers                                     |
+| State Transition Testing  | User authentication and session states                                  |
+| Use Case Testing          | Banking operations from the user's perspective                          |
+| Path Testing              | Control-flow paths within withdrawal validation                         |
+| Data-flow Testing         | Definitions and uses of variables within withdrawal validation          |
+| Integration Testing       | Interactions between banking components                                 |
+| Regression Testing        | Verification of existing functionality following implementation changes |
+
+The automated test suites were executed using the following Maven command:
+
+`mvn clean test`
+
+Individual test suites were also executed during development to isolate and verify specific components.
+
+Following implementation and integration of the application into the main branch, the automated test suite produced the following results:
+
+| Metric                         | Result |
+| ------------------------------ | -----: |
+| Total automated tests executed |    146 |
+| Passed                         |    146 |
+| Failed                         |      0 |
+| Pass rate                      |   100% |
+
+<img width="554" height="142" alt="image" src="https://github.com/user-attachments/assets/93fa2c21-14db-4354-bf8a-e8d4ddc78e83" />
+
+These results demonstrate that the application successfully satisfies the scenarios covered by the executed automated test suite. However, passing all designed test cases does not guarantee the absence of undiscovered defects.
+
+Detailed test requirements, individual test cases, control-flow graphs, data-flow analysis, coverage criteria, and results for the selected testing techniques are documented separately in [TESTING.md](TESTING.md).
+
 #### 3.3.4 Limitation - Robert
 - Transactions are processed sequentially in a single-user console application.
 - Accounts and histories are stored in memory.
