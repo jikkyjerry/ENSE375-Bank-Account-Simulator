@@ -6,9 +6,80 @@ Maven
 JUnit 5
 
 ## 2. Unit Testing / TDD
-- classes under test
-- TDD process
-- test naming convention - Osherove test naming convention [UnitOfWork_State_UnderTest_ExpectedBehavior]
+
+### 2.1 Unit Testing
+
+Unit testing was performed using JUnit 5 to verify the behaviour of individual application components. Test cases were designed to evaluate valid inputs, invalid inputs, expected outputs, and changes to application state.
+
+| Test suite | Testing focus |
+|---|---|
+| `BankAccountTest.java` | Account creation, balance updates, monetary precision, and transaction history |
+| `TransactionTest.java` | Transaction information and transaction descriptions |
+| `TransactionValidatorTest.java` | Validation of deposits, withdrawals, and transfers |
+| `TransactionServiceTest.java` | Transaction execution, balance updates, transaction history, and data integrity |
+| `AuthenticationServiceTest.java` | Credential validation, login, logout, and authentication states |
+| `AccountServiceTest.java` | Account creation, retrieval, ownership, and duplicate account validation |
+
+Some test suites also exercise interactions between multiple components, such as `TransactionService`, `TransactionValidator`, and `BankAccount`.
+
+The `@BeforeEach` annotation is used where necessary to initialize fresh objects before each test case. This ensures that tests remain independent and that changes made during one test do not affect subsequent tests.
+
+JUnit assertions such as `assertEquals()`, `assertTrue()`, `assertFalse()`, `assertNull()`, `assertSame()`, and `assertThrows()` are used to verify expected behaviour.
+
+### 2.2 Test-Driven Development
+
+Test-Driven Development (TDD) was applied during the development of selected application components using the Red-Green-Refactor methodology.
+
+1. **Red:** Test cases were designed based on the functional requirements. An initial implementation was created, and the tests were executed to identify missing functionality.
+2. **Green:** The required functionality was implemented until the corresponding test cases passed.
+3. **Refactor:** The implementation was reviewed to improve readability, reduce code duplication, and maintain separation of responsibilities. Existing tests were executed again to ensure that functionality remained unchanged.
+
+This process was applied during the development of components such as `BankAccount`, `TransactionValidator`, and `TransactionService`.
+
+Additional tests were developed for existing components to verify their functionality and support regression testing.
+
+### 2.3 Test Naming Convention
+
+Descriptive test method names were used to identify the functionality being tested, the input condition, or the expected behaviour.
+
+The naming approach was inspired by the Osherove test naming convention:
+
+`UnitOfWork_StateUnderTest_ExpectedBehavior`
+
+The implementation uses a simplified descriptive naming convention, as demonstrated by the following examples:
+
+| Test method | Purpose |
+|---|---|
+| `testSuccessfulDeposit()` | Verify successful deposit execution |
+| `testWithdrawalAtMaximum()` | Verify withdrawal of the entire available balance |
+| `testTransferWithInsufficientFunds()` | Verify rejection of a transfer exceeding the available balance |
+| `testLoginWhileAlreadyLoggedIn()` | Verify that an existing authentication session is preserved |
+| `testFailedCreationPreservesExistingAccounts()` | Verify that unsuccessful account creation does not modify existing accounts |
+
+### 2.4 Test Execution and Results
+
+Individual test suites were executed during development using Maven. For example:
+
+```bash
+mvn test -Dtest=TransactionValidatorTest
+```
+
+The complete automated test suite was executed following implementation and integration using:
+
+```bash
+mvn clean test
+```
+
+| Metric | Result |
+|---|---:|
+| Total automated tests | 146 |
+| Passed | 146 |
+| Failed | 0 |
+| Test pass rate | 100% |
+
+Existing automated test cases were reused where applicable to satisfy the requirements of the formal testing techniques described in the following sections.
+
+The successful execution of the complete automated test suite also supports regression testing by verifying that previously implemented functionality remains operational following integration.
 
 ## 3. Boundary Value Analysis — Robert
 
