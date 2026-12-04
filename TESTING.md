@@ -81,7 +81,7 @@ Existing automated test cases were reused where applicable to satisfy the requir
 
 The successful execution of the complete automated test suite also supports regression testing by verifying that previously implemented functionality remains operational following integration.
 
-## 3. Boundary Value Analysis — Robert
+## 3. Boundary Value Analysis
 
 ### 3.1 Function Under Test
 
@@ -177,7 +177,7 @@ All seven Robust Boundary Value Analysis test cases passed successfully. The res
 
 This analysis is limited to withdrawal amounts for a fixed account balance. Additional input conditions, such as null values and fractional cents, are addressed through Equivalence Class Testing.
 
-## 4. Equivalence Class Testing — Robert
+## 4. Equivalence Class Testing 
 
 ### 4.1 Function Under Test
 
@@ -292,7 +292,7 @@ Equivalence Class Testing complements Boundary Value Analysis by testing additio
 
 The analysis follows the single fault assumption and does not test every possible combination of invalid account and amount inputs.
 
-## 5. Decision Table Testing - Ethan
+## 5. Decision Table Testing 
 
 ### 5.1 Function Under Test
 
@@ -435,8 +435,6 @@ All four reduced decision rules were represented by successfully executed test c
 
 ### 5.8 Summary
 
-### 5.8 Summary
-
 | Metric | Result |
 |---|---:|
 | Conditions identified | 3 |
@@ -459,7 +457,7 @@ The complete TransactionServiceTest.java test suite was executed using Maven and
 
 The analysis is limited to the three selected conditions and four reduced decision rules. Combinations involving multiple simultaneously invalid conditions were not explicitly tested within this analysis.
 
-## 6. State Transition Testing - Ethan
+## 6. State Transition Testing
 
 ### 6.1 Function Under Test
 
@@ -702,7 +700,7 @@ The complete AuthenticationServiceTest.java test suite was executed using Maven 
 
 The coverage results apply specifically to the defined authentication state transition model. Although complete state and transition coverage was achieved, every possible sequence of transitions was not evaluated. Concurrent authentication, extended session management, and production-level security testing are outside the scope of this analysis.
 
-## 7. Use Case Testing - Jeremiah
+## 7. Use Case Testing 
 
 ### 7.1 Objective
 
@@ -732,7 +730,7 @@ Use case testing was performed manually through the command-line interface to ve
 All 14 documented manual test cases passed. The application correctly processed valid transactions, rejected invalid inputs, maintained consistent account balances and displayed the expected transaction history.
 
 
-## 8. Path Testing — Robert
+## 8. Path Testing 
 
 ### 8.1 Function Under Test
 
@@ -940,7 +938,7 @@ The coverage percentages were determined through manual control flow analysis an
 
 These results apply specifically to the intraprocedural control flow graph of `validateWithdrawal()` and do not represent structural coverage of the entire application.
 
-## 9. Data Flow Testing — Robert
+## 9. Data Flow Testing 
 
 ### 9.1 Function Under Test
 
@@ -1217,7 +1215,7 @@ All four selected test cases passed successfully. Manual data flow analysis show
 
 The coverage results apply only to the selected function and its intraprocedural control flow graph. Interprocedural data flow within called methods and data flow across the entire application are outside the scope of this analysis.
 
-## 10. Integration Testing - Jeremiah
+## 10. Integration Testing 
 
 ### 10.1 Objective
 
@@ -1249,7 +1247,7 @@ All five documented manual integration test cases passed. The application correc
 
 Successful transactions updated the relevant accounts correctly, while rejected transactions preserved the existing account balances.
 
-## 12. Test Summary — Ethan
+## 12. Test Summary 
 
 ### 12.1 Overview
 
