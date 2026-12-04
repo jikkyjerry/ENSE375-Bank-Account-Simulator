@@ -222,6 +222,173 @@ Equivalence Class Testing complements Boundary Value Analysis by testing additio
 The analysis follows the single fault assumption and does not test every possible combination of invalid account and amount inputs.
 
 ## 5. Decision Table Testing - Ethan
+
+### 5.1 Function Under Test
+
+- Class: `TransactionService.java`
+- Function: `transfer(BankAccount source, BankAccount destination, BigDecimal amount)`
+- Test suite: `TransactionServiceTest.java`
+- Testing technique: Decision Table Testing
+
+Decision Table Testing is a specification-based testing technique that takes advantage of conditions and their associated actions.
+
+### 5.2 Conditions and Actions
+
+The following conditions must be satisfied for a transfer to be successfully processed.
+
+| Condition ID | Description |
+|---|---|
+| C1 | The transfer amount is greater than zero. |
+| C2 | The source and destination accounts are different. |
+| C3 | The source account contains sufficient funds. |
+
+The following actions were identified:
+
+| Action ID | Description | Expected result |
+|---|---|---|
+| A1 | Successfully process transfer | SUCCESS |
+| A2 | Reject invalid amount | INVALID_AMOUNT |
+| A3 | Reject identical accounts | SAME_ACCOUNT |
+| A4 | Reject insufficient funds | INSUFFICIENT_FUNDS |
+
+This decision table assumes that both accounts exist and the transfer amount is non-null and does not contain fractional cents.
+
+### 5.3 Decision Table
+
+Three Boolean conditions produce a theoretical maximum of eight condition combinations.
+
+Number of combinations = 2³ = 8
+
+A reduced decision table was constructed by combining condition combinations where certain conditions do not influence the expected result.
+
+| Conditions and Actions | R1 | R2 | R3 | R4 |
+|---|:---:|:---:|:---:|:---:|
+| C1: Amount greater than zero | F | T | T | T |
+| C2: Different accounts | – | F | T | T |
+| C3: Sufficient funds | – | – | F | T |
+| **Actions** | | | | |
+| A1: Process transfer | | | | X |
+| A2: Reject invalid amount | X | | | |
+| A3: Reject identical accounts | | X | | |
+| A4: Reject insufficient funds | | | X | |
+
+T represents true, F represents false, and a dash represents a condition that does not influence the selected action.
+
+The reduced decision table assumes that invalid amounts are prioritized over identical accounts, followed by insufficient funds.
+
+### 5.4 Test Requirements
+
+| Requirement ID | Test requirement |
+|---|---|
+| DTT-01 | Verify that transferring zero dollars is rejected. |
+| DTT-02 | Verify that transferring a negative amount is rejected. |
+| DTT-03 | Verify that transferring funds to the same account is rejected. |
+| DTT-04 | Verify that transferring more than the available balance is rejected. |
+| DTT-05 | Verify that a valid transfer between different accounts is accepted. |
+| DTT-06 | Verify that transferring the entire available balance is accepted. |
+
+The selected test cases evaluate each decision rule while also verifying that unsuccessful transfers do not modify account balances or transaction histories.
+
+#### Test Case Selection
+
+- DTT-01 was selected to verify that a transfer must involve a positive monetary amount.
+- DTT-02 was selected to prevent invalid or reversed monetary operations caused by negative amounts.
+- DTT-03 was selected to ensure that transfers occur between distinct accounts and do not generate unnecessary transaction records.
+- DTT-04 was selected to ensure that the source account cannot be overdrawn, even by one cent.
+- DTT-05 was selected to verify normal transfer functionality, including updating both account balances and recording the transaction.
+- DTT-06 was selected to verify that the maximum valid transfer amount is accepted, allowing the source account balance to reach zero.
+
+### 5.5 Test Cases and Results
+
+Account `0001` is initialized with a balance of $500.00, while account `0002` is initialized with a balance of $200.00. Both accounts are reinitialized before each test case using the JUnit `@BeforeEach` annotation.
+
+| Test ID | Rule | Source | Destination | Amount | Expected result | Actual result | Status |
+|---|---|---|---|---:|---|---|---|
+| DTT-01 | R1 | 0001 | 0002 | $0.00 | INVALID_AMOUNT | INVALID_AMOUNT | PASS |
+| DTT-02 | R1 | 0001 | 0002 | -$100.00 | INVALID_AMOUNT | INVALID_AMOUNT | PASS |
+| DTT-03 | R2 | 0001 | 0001 | $100.00 | SAME_ACCOUNT | SAME_ACCOUNT | PASS |
+| DTT-04 | R3 | 0001 | 0002 | $500.01 | INSUFFICIENT_FUNDS | INSUFFICIENT_FUNDS | PASS |
+| DTT-05 | R4 | 0001 | 0002 | $100.00 | SUCCESS | SUCCESS | PASS |
+| DTT-06 | R4 | 0001 | 0002 | $500.00 | SUCCESS | SUCCESS | PASS |
+
+#### Expected Account Balances and Transaction Histories
+
+| Test ID | Account 0001 | Account 0002 | Expected history entries per account |
+|---|---:|---:|---:|
+| DTT-01 | $500.00 | $200.00 | 0 |
+| DTT-02 | $500.00 | $200.00 | 0 |
+| DTT-03 | $500.00 | $200.00 | 0 |
+| DTT-04 | $500.00 | $200.00 | 0 |
+| DTT-05 | $400.00 | $300.00 | 1 |
+| DTT-06 | $0.00 | $700.00 | 1 |
+
+For successful transfers, the transfer amount must be subtracted from the source account and added to the destination account. The transaction must also be recorded in both account histories.
+
+For unsuccessful transfers, the account balances and transaction histories must remain unchanged.
+
+The `assertAccountsUnchanged()` helper method within `TransactionServiceTest.java` is utilized to verify that rejected transfers do not produce unintended changes to account balances or transaction histories. This is important because returning the correct error result does not necessarily guarantee that the account information has remained unchanged.
+
+### 5.6 JUnit Test Mapping
+
+| Test ID | JUnit test method |
+|---|---|
+| DTT-01 | `testZeroTransfer()` |
+| DTT-02 | `testNegativeTransfer()` |
+| DTT-03 | `testTransferToSameAccount()` |
+| DTT-04 | `testTransferWithInsufficientFunds()` |
+| DTT-05 | `testSuccessfulTransfer()` |
+| DTT-06 | `testTransferOfEntireBalance()` |
+
+Existing automated test cases from `TransactionServiceTest.java` were reused to satisfy the Decision Table Testing requirements. This avoids unnecessary duplication of automated test cases.
+
+Execution command:
+
+`mvn test -Dtest=TransactionServiceTest`
+
+### 5.7 Decision Rule Coverage
+
+Decision rule coverage is calculated as:
+
+Coverage = (Decision rules covered / Total decision rules) × 100%
+
+| Decision rule | Corresponding test cases | Status |
+|---|---|---|
+| R1 | DTT-01, DTT-02 | Satisfied |
+| R2 | DTT-03 | Satisfied |
+| R3 | DTT-04 | Satisfied |
+| R4 | DTT-05, DTT-06 | Satisfied |
+
+Decision rule coverage = (4 / 4) × 100% = 100%
+
+All four reduced decision rules were represented by successfully executed test cases. Therefore, complete decision rule coverage was achieved for the defined decision table.
+
+### 5.8 Summary
+
+### 5.8 Summary
+
+| Metric | Result |
+|---|---:|
+| Conditions identified | 3 |
+| Actions identified | 4 |
+| Theoretical condition combinations | 8 |
+| Reduced decision rules | 4 |
+| Selected test cases | 6 |
+| Test cases executed | 6 |
+| Test cases passed | 6 |
+| Test cases failed | 0 |
+| Decision rules satisfied | 4 |
+| Decision rule coverage | 100% |
+| Test pass rate | 100% |
+
+All six selected Decision Table Testing test cases passed successfully. The results demonstrate that the transfer function correctly processes valid transfers and rejects transfers involving invalid amounts, identical accounts, or insufficient funds.
+
+Successful transfers correctly updated both account balances and transaction histories, while unsuccessful transfers preserved the existing account information.
+
+The complete TransactionServiceTest.java test suite was executed using Maven and JUnit 5, with all 31 tests passing and no failures, errors, or skipped tests.
+
+The analysis is limited to the three selected conditions and four reduced decision rules. Combinations involving multiple simultaneously invalid conditions were not explicitly tested within this analysis.
+
+Notes to get rid of:
 - transferring funds example
 - conditions
     - amount > 0
