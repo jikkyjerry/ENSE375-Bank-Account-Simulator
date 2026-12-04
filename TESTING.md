@@ -344,21 +344,13 @@ flowchart TD
 
 #### Graph representation
 
-Initial node:
+Initial node: N₀ = {1}
 
-N₀ = {1}
+Final node: Nf = {10}
 
-Final node:
+Node set: N = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
 
-Nf = {10}
-
-Node set:
-
-N = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
-
-Edge set:
-
-E = {(1,2), (2,3), (2,4), (3,10), (4,5), (4,6), (5,10), (6,7), (7,8), (7,9), (8,10), (9,10)}
+Edge set: E = {(1,2), (2,3), (2,4), (3,10), (4,5), (4,6), (5,10), (6,7), (7,8), (7,9), (8,10), (9,10)}
 
 The control flow graph contains 10 nodes and 12 edges.
 
@@ -488,12 +480,306 @@ The coverage percentages were determined through manual control flow analysis an
 
 These results apply specifically to the intraprocedural control flow graph of `validateWithdrawal()` and do not represent structural coverage of the entire application.
 
-## 9. Data Flow Testing - Robert
-- same chosen function
-- defs/uses
-- DU pairs / DU paths
-- coverage
-- results
+## 9. Data Flow Testing — Robert
+
+### 9.1 Function Under Test
+
+- Class: `TransactionValidator.java`
+- Function: `validateWithdrawal(BankAccount account, BigDecimal amount)`
+- Test suite: `TransactionValidatorTest.java`
+- Coverage criteria:
+  - All-Defs Coverage (ADC)
+  - All-Uses Coverage (AUC)
+  - All-DU-Paths Coverage (ADUPC)
+
+Data Flow Testing is a structure-based testing technique that examines how variable values flow from their definitions to their uses within a software artifact.
+
+The objective is to ensure that values defined at one location in the program correctly reach their subsequent uses.
+
+The same function and Control Flow Graph established in Section 8 are used for this analysis.
+
+### 9.2 Definitions and Uses
+
+A definition (def) is a location where a variable is assigned a value.
+
+A use is a location where the value of a variable is accessed.
+
+For this analysis:
+
+- Computational uses (c-uses) are associated with nodes.
+- Predicate uses (p-uses) are associated with outgoing conditional edges.
+- Formal method parameters are considered implicitly defined at method entry.
+
+The variables under consideration are:
+
+V = {account, amount, balance}
+
+#### Definitions
+
+| Variable | Definition location | Description |
+|---|---|---|
+| account | Node 1 | Formal method parameter |
+| amount | Node 1 | Formal method parameter |
+| balance | Node 6 | Assigned using `account.getBalance()` |
+
+#### Computational uses
+
+| Variable | Use location | Description |
+|---|---|---|
+| account | Node 6 | Used to retrieve the account balance |
+
+#### Predicate uses
+
+| Variable | Use location | Description |
+|---|---|---|
+| account | Edge (2,3) | Account is null |
+| account | Edge (2,4) | Account is not null |
+| amount | Edge (4,5) | Amount is invalid |
+| amount | Edge (4,6) | Amount is valid |
+| amount | Edge (7,8) | Amount exceeds balance |
+| amount | Edge (7,9) | Amount does not exceed balance |
+| balance | Edge (7,8) | Amount exceeds balance |
+| balance | Edge (7,9) | Amount does not exceed balance |
+
+The use of `amount` in `isValidAmount(amount)` is represented by the two predicate edges associated with node 4. Similarly, `amount` and `balance` are represented as predicate uses on the outgoing edges of node 7.
+
+The analysis does not expand the internal data flow of called methods.
+
+### 9.3 Annotated Control Flow Graph
+
+```mermaid
+flowchart TD
+    N1["1: def(account, amount)"] --> N2["2: account == null"]
+    N2 -->|"T: use(account)"| N3["3: INVALID_ACCOUNT"]
+    N2 -->|"F: use(account)"| N4["4: !isValidAmount(amount)"]
+    N4 -->|"T: use(amount)"| N5["5: INVALID_AMOUNT"]
+    N4 -->|"F: use(amount)"| N6["6: def(balance), use(account)"]
+    N6 --> N7["7: amount > balance"]
+    N7 -->|"T: use(amount, balance)"| N8["8: INSUFFICIENT_FUNDS"]
+    N7 -->|"F: use(amount, balance)"| N9["9: SUCCESS"]
+    N3 --> N10["10: Exit"]
+    N5 --> N10
+    N8 --> N10
+    N9 --> N10
+```
+
+#### Definition and use sets
+
+Definitions:
+
+- def(1) = {account, amount}
+- def(6) = {balance}
+
+Node uses:
+
+- use(6) = {account}
+
+Edge uses:
+
+- use(2,3) = {account}
+- use(2,4) = {account}
+- use(4,5) = {amount}
+- use(4,6) = {amount}
+- use(7,8) = {amount, balance}
+- use(7,9) = {amount, balance}
+
+All remaining definition and use sets are empty for the variables under consideration.
+
+### 9.4 Definition-Use Pairs and DU-Paths
+
+A definition-use pair (DU-pair) consists of a definition location and a use location for the same variable, where the definition can reach the use through a definition-clear path.
+
+A definition-clear path is a path along which the variable is not assigned another value between its definition and use.
+
+A DU-path is a simple, definition-clear path connecting a variable's definition to one of its uses.
+
+None of the three variables is reassigned within the selected function. Therefore, every listed path between a definition and its corresponding use is definition-clear.
+
+| ID | Variable | Definition | Use | DU-path |
+|---|---|---|---|---|
+| DU1 | account | 1 | (2,3) | [1,2,3] |
+| DU2 | account | 1 | (2,4) | [1,2,4] |
+| DU3 | account | 1 | 6 | [1,2,4,6] |
+| DU4 | amount | 1 | (4,5) | [1,2,4,5] |
+| DU5 | amount | 1 | (4,6) | [1,2,4,6] |
+| DU6 | amount | 1 | (7,8) | [1,2,4,6,7,8] |
+| DU7 | amount | 1 | (7,9) | [1,2,4,6,7,9] |
+| DU8 | balance | 6 | (7,8) | [6,7,8] |
+| DU9 | balance | 6 | (7,9) | [6,7,9] |
+
+Total DU-pairs: 9.
+
+Total variable-specific DU-paths: 9.
+
+There are eight distinct node sequences because DU3 and DU5 share the same node sequence but represent different variables and uses.
+
+### 9.5 Def-Path Sets
+
+A def-path set, du(n,v), contains all DU-paths for variable v that originate from definition node n.
+
+The def-path sets are:
+
+**Variable: account**
+
+du(1,account) = {
+
+[1,2,3],
+
+[1,2,4],
+
+[1,2,4,6]
+
+}
+
+**Variable: amount**
+
+du(1,amount) = {
+
+[1,2,4,5],
+
+[1,2,4,6],
+
+[1,2,4,6,7,8],
+
+[1,2,4,6,7,9]
+
+}
+
+**Variable: balance**
+
+du(6,balance) = {
+
+[6,7,8],
+
+[6,7,9]
+
+}
+
+### 9.6 Def-Pair Sets
+
+A def-pair set contains all DU-paths between a particular definition and a particular use of a variable.
+
+Predicate uses are represented using their corresponding edges.
+
+| Def-pair set | DU-paths |
+|---|---|
+| du(1,(2,3),account) | {[1,2,3]} |
+| du(1,(2,4),account) | {[1,2,4]} |
+| du(1,6,account) | {[1,2,4,6]} |
+| du(1,(4,5),amount) | {[1,2,4,5]} |
+| du(1,(4,6),amount) | {[1,2,4,6]} |
+| du(1,(7,8),amount) | {[1,2,4,6,7,8]} |
+| du(1,(7,9),amount) | {[1,2,4,6,7,9]} |
+| du(6,(7,8),balance) | {[6,7,8]} |
+| du(6,(7,9),balance) | {[6,7,9]} |
+
+Each def-pair set contains exactly one DU-path because the control flow graph has no loops or alternative routes between the identified definition and use locations.
+
+### 9.7 Data Flow Coverage Criteria
+
+#### All-Defs Coverage (ADC)
+
+All-Defs Coverage requires that every definition reaches at least one use through a definition-clear path.
+
+For each def-path set du(n,v), the test requirements must contain at least one DU-path.
+
+The selected requirements are:
+
+| Variable | Selected DU-path | Requirement |
+|---|---|---|
+| account | [1,2,4,6] | DU3 |
+| amount | [1,2,4,6,7,9] | DU7 |
+| balance | [6,7,9] | DU9 |
+
+All three selected requirements can be satisfied using the following complete test path:
+
+TP4 = [1,2,4,6,7,9,10]
+
+This ensures that every definition reaches at least one use.
+
+Minimum selected test paths for ADC: 1.
+
+#### All-Uses Coverage (AUC)
+
+All-Uses Coverage requires each definition to reach every reachable use through at least one definition-clear path.
+
+The test requirements must include at least one DU-path from each def-pair set.
+
+Since each def-pair set contains exactly one DU-path, the requirements are DU1 through DU9.
+
+The following complete test paths are required:
+
+- TP1 = [1,2,3,10]
+- TP2 = [1,2,4,5,10]
+- TP3 = [1,2,4,6,7,8,10]
+- TP4 = [1,2,4,6,7,9,10]
+
+These paths collectively satisfy every identified definition-use pair.
+
+Minimum selected test paths for AUC: 4.
+
+#### All-DU-Paths Coverage (ADUPC)
+
+All-DU-Paths Coverage requires every definition-clear DU-path between each definition and its reachable uses to be toured.
+
+Because each def-pair set contains only one DU-path, the requirements for ADUPC are identical to the requirements for AUC in this particular control flow graph.
+
+Therefore, the same four complete test paths satisfy All-DU-Paths Coverage.
+
+Minimum selected test paths for ADUPC: 4.
+
+### 9.8 Test Paths and DU-Path Mapping
+
+| Test path | Complete execution path | DU-paths toured |
+|---|---|---|
+| TP1 | [1,2,3,10] | DU1 |
+| TP2 | [1,2,4,5,10] | DU2, DU4 |
+| TP3 | [1,2,4,6,7,8,10] | DU2, DU3, DU5, DU6, DU8 |
+| TP4 | [1,2,4,6,7,9,10] | DU2, DU3, DU5, DU7, DU9 |
+
+Each DU-path is toured continuously within its corresponding complete test path without redefining the variable.
+
+### 9.9 Test Cases and Results
+
+The same automated test cases from Path Testing are reused to satisfy the data flow coverage requirements.
+
+All non-null accounts have an initial balance of $500.00.
+
+| Test ID | Account | Amount | Test path | Expected result | Actual result | Status |
+|---|---|---:|---|---|---|---|
+| DFT-01 | `null` | $100.00 | TP1 | INVALID_ACCOUNT | INVALID_ACCOUNT | PASS |
+| DFT-02 | 0001 | $0.00 | TP2 | INVALID_AMOUNT | INVALID_AMOUNT | PASS |
+| DFT-03 | 0001 | $500.01 | TP3 | INSUFFICIENT_FUNDS | INSUFFICIENT_FUNDS | PASS |
+| DFT-04 | 0001 | $100.00 | TP4 | SUCCESS | SUCCESS | PASS |
+
+#### JUnit test mapping
+
+| Test ID | JUnit test method |
+|---|---|
+| DFT-01 | `testWithdrawalFromNullAccount()` |
+| DFT-02 | `testWithdrawalBelowMinimum()` |
+| DFT-03 | `testWithdrawalAboveMaximum()` |
+| DFT-04 | `testValidWithdrawal()` |
+
+Execution command:
+
+`mvn test -Dtest=TransactionValidatorTest`
+
+### 9.10 Coverage Results
+
+Coverage is calculated as:
+
+Coverage = (Satisfied test requirements / Total test requirements) × 100%
+
+| Coverage criterion | Test requirements | Satisfied | Coverage |
+|---|---:|---:|---:|
+| All-Defs Coverage (ADC) | 3 | 3 | 100% |
+| All-Uses Coverage (AUC) | 9 | 9 | 100% |
+| All-DU-Paths Coverage (ADUPC) | 9 | 9 | 100% |
+
+All four selected test cases passed successfully. Manual data flow analysis shows that every identified definition reaches at least one use, every definition reaches all its reachable uses, and every identified definition-clear DU-path is toured.
+
+The coverage results apply only to the selected function and its intraprocedural control flow graph. Interprocedural data flow within called methods and data flow across the entire application are outside the scope of this analysis.
 
 ## 10. Integration Testing - Jeremiah
 
