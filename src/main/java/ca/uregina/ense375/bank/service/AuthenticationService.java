@@ -1,4 +1,3 @@
-// Ethan
 package ca.uregina.ense375.bank.service;
 
 import ca.uregina.ense375.bank.model.User;
