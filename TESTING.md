@@ -1178,8 +1178,105 @@ All five documented manual integration test cases passed. The application correc
 
 Successful transactions updated the relevant accounts correctly, while rejected transactions preserved the existing account balances.
 
-## 12. Test Summary - Ethan
-Total tests
-Passed
-Failed
-Known limitations
+## 12. Test Summary — Ethan
+
+### 12.1 Overview
+
+Multiple software testing techniques were employed to evaluate the functionality, reliability, and correctness of the Bank Account Simulator. Each testing technique was selected based on the characteristics of the functionality under consideration.
+
+Automated testing was performed using Maven and JUnit 5, while manual testing was performed through the command-line interface of the application.
+
+### 12.2 Automated Test Results
+
+The complete automated test suite was executed using the following command:
+
+`mvn clean test`
+
+| Test suite | Total tests | Passed | Failed |
+|---|---:|---:|---:|
+| AccountServiceTest.java | 26 | 26 | 0 |
+| AppTest.java | 1 | 1 | 0 |
+| AuthenticationServiceTest.java | 26 | 26 | 0 |
+| BankAccountTest.java | 26 | 26 | 0 |
+| TransactionServiceTest.java | 31 | 31 | 0 |
+| TransactionTest.java | 3 | 3 | 0 |
+| TransactionValidatorTest.java | 33 | 33 | 0 |
+| **Total** | **146** | **146** | **0** |
+
+#### Overall Automated Test Results
+
+| Metric | Result |
+|---|---:|
+| Total automated test suites | 7 |
+| Total automated tests | 146 |
+| Tests passed | 146 |
+| Test failures | 0 |
+| Test errors | 0 |
+| Tests skipped | 0 |
+| Overall pass rate | 100% |
+
+Pass rate = (Passed tests / Executed non-skipped tests) × 100%
+
+Pass rate = (146 / 146) × 100% = 100%
+
+All 146 automated test cases passed successfully, with no reported failures, errors, or skipped tests.
+
+### 12.3 Testing Technique Results
+
+| Testing technique | Test cases | Passed | Failed |
+|---|---:|---:|---:|
+| Boundary Value Analysis | 7 | 7 | 0 |
+| Equivalence Class Testing | 7 | 7 | 0 |
+| Decision Table Testing | 6 | 6 | 0 |
+| State Transition Testing | 10 | 10 | 0 |
+| Use Case Testing (Manual) | 14 | 14 | 0 |
+| Path Testing | 4 | 4 | 0 |
+| Data Flow Testing | 4 | 4 | 0 |
+| Integration Testing (Manual) | 5 | 5 | 0 |
+
+Several automated test cases were reused across multiple testing techniques to satisfy different test requirements. Therefore, the test case counts in this table should not be added together to determine the total number of unique tests.
+
+Manual Use Case Testing and Integration Testing results are documented separately from the automated Maven test results.
+
+### 12.4 Coverage Summary
+
+| Coverage criterion | Requirements | Satisfied | Coverage |
+|---|---:|---:|---:|
+| Boundary Value Coverage | 7 | 7 | 100% |
+| Equivalence Class Coverage | 8 | 8 | 100% |
+| Decision Rule Coverage | 4 | 4 | 100% |
+| All-States Coverage | 2 | 2 | 100% |
+| All-Transitions Coverage | 5 | 5 | 100% |
+| Node Coverage | 10 | 10 | 100% |
+| Edge Coverage | 12 | 12 | 100% |
+| Edge-Pair Coverage (Maximal Requirements) | 11 | 11 | 100% |
+| Prime Path Coverage | 4 | 4 | 100% |
+| All-Defs Coverage | 3 | 3 | 100% |
+| All-Uses Coverage | 9 | 9 | 100% |
+| All-DU-Paths Coverage | 9 | 9 | 100% |
+
+Coverage = (Satisfied test requirements / Total test requirements) × 100%
+
+All identified coverage requirements were satisfied for the selected testing models and functions. These percentages do not represent complete structural or functional coverage of the entire application.
+
+### 12.5 Known Testing Limitations
+
+Despite the variety of testing techniques employed, several limitations remain within the testing process:
+
+- Exhaustive testing was not performed due to the large number of possible input values and combinations.
+- Boundary Value Analysis and Equivalence Class Testing focused on selected input domains rather than every function within the application.
+- Decision Table Testing was limited to three selected transfer conditions and four reduced decision rules.
+- State Transition Testing achieved complete state and transition coverage of the defined authentication model but did not evaluate every possible sequence of transitions.
+- Path Testing and Data Flow Testing were limited to the selected withdrawal validation function rather than the entire application.
+- Manual testing may be subject to human error and is less easily reproduced than automated testing.
+- Concurrent transactions and simultaneous user interactions were not evaluated.
+- Performance, scalability, and production-level security testing were outside the scope of the project.
+- Successful execution of all test cases does not guarantee that the application is free of software faults.
+
+### 12.6 Conclusion
+
+The selected testing techniques provided complementary approaches to evaluating the Bank Account Simulator. Specification-based testing evaluated input values and combinations of conditions, model-based testing evaluated system behaviour and state transitions, and structure-based testing evaluated internal execution paths and data flow.
+
+All 146 automated tests passed successfully, in addition to the successful manual test cases documented through Use Case Testing and Integration Testing.
+
+The results provide evidence that the Bank Account Simulator satisfies the evaluated functional and structural requirements while appropriately handling invalid inputs and operations. The developed automated test suites also provide a foundation for future regression testing following modifications to the application.
