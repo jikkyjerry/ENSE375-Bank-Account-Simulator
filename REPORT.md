@@ -226,10 +226,27 @@ These results demonstrate that the application successfully satisfies the scenar
 Detailed test requirements, individual test cases, control-flow graphs, data-flow analysis, coverage criteria, and results for the selected testing techniques are documented separately in [TESTING.md](TESTING.md).
 
 #### 3.3.4 Limitation - Robert
-- Transactions are processed sequentially in a single-user console application.
-- Accounts and histories are stored in memory.
-- Authentication and account ownership are enforced through the Controller and AccountService.
-- There is no database-backed transaction rollback mechanism for unexpected runtime failures.
+
+### 3.3.4 Limitations
+
+Although the Bank Account Simulator satisfies the intended functional requirements, the final solution has several limitations due to the scope of the project.
+
+- **In-memory data storage:** User accounts, balances, and transaction histories are stored in memory. All runtime changes are lost when the application terminates.
+
+- **Console-based interface:** The application uses a command-line interface rather than a graphical user interface or web-based interface.
+
+- **Basic authentication:** Authentication relies on predefined users and basic credential verification. Advanced security mechanisms such as password hashing, multi-factor authentication, and account lockout are not implemented.
+
+- **Sequential transaction processing:** The application is designed for sequential banking operations and does not support concurrent transactions or simultaneous user sessions.
+
+- **Limited transaction recovery:** Invalid transactions are rejected before account modification. However, the application does not implement database-backed rollback or recovery mechanisms for unexpected execution failures.
+
+- **Restricted banking functionality:** The application supports basic banking operations but does not implement additional features such as interest calculations, loans, overdrafts, or external bank transfers.
+
+- **Testing limitations:** The designed test suites cover selected functional requirements, input conditions, execution paths, and component interactions. Successful execution of all test cases does not guarantee that every possible input combination or software defect has been identified.
+
+These limitations are acceptable for the intended educational scope of the simulator. Future improvements could include persistent data storage, enhanced authentication, graphical user interaction, concurrent transaction processing, and additional security and performance testing.
+
 ### 4 Team Work - Jeremiah
 #### 4.1 Meeting 1
 #### 4.2 Meeting 2
