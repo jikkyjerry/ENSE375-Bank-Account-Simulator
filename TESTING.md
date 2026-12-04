@@ -334,8 +334,8 @@ A reduced decision table was constructed by combining condition combinations whe
 
 | Conditions and Actions | R1 | R2 | R3 | R4 |
 |---|:---:|:---:|:---:|:---:|
-| C1: Amount greater than zero | F | T | T | T |
-| C2: Different accounts | – | F | T | T |
+| C1: Amount greater than zero | F | – | T | T |
+| C2: Different accounts | T | F | T | T |
 | C3: Sufficient funds | – | – | F | T |
 | **Actions** | | | | |
 | A1: Process transfer | | | | X |
@@ -345,7 +345,9 @@ A reduced decision table was constructed by combining condition combinations whe
 
 T represents true, F represents false, and a dash represents a condition that does not influence the selected action.
 
-The reduced decision table assumes that invalid amounts are prioritized over identical accounts, followed by insufficient funds.
+The reduced decision table prioritizes identical source and destination accounts over invalid transfer amounts, followed
+by insufficient funds. Null accounts are outside the scope of this decision table and are evaluated through separate
+unit tests.
 
 ### 5.4 Test Requirements
 
