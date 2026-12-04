@@ -1,4 +1,4 @@
-# Ense-375 Software Testing and Validation 
+# Ense-375 Software Testing and Validation
 
 ## Bank Account Simulator
 
@@ -9,7 +9,7 @@
 
 ## 2.    Design Problem
 ### 2.1 Problem Definition:  Bank Account Simulator
-           
+
 Bank account users need a safe and reliable way to perform basic financial transactions like depositing funds, withdrawing funds, transferring money between accounts, and checking account balances. These operations must be processed accurately because invalid transactions, incorrect balance calculations, or improper handling of insufficient funds can result in inaccurate account information.
 
 The proposed solution  is to develop a simple Bank Account Simulator that provides a controlled environment for performing and testing basic banking operations. The application will process valid transactions while appropriately rejecting invalid transactions that could place an account in an invalid state. The system will provide consistent and predictable behaviour for deposits, withdrawals, transfers, and balance inquiries while maintaining accurate account balances
@@ -32,7 +32,7 @@ The Bank Account Simulator will provide the following functions:
 
 #### 2.2.2 Objectives
 The objective of the Bank Account Simulator is to have the majority of the features expected in a regular banking app, scaled down to an appropriate scope for the class and testing goals. The objectives are:
-- To provide users with a personal bank account simulation. 
+- To provide users with a personal bank account simulation.
 - To provide users with transactional capabilities with their simulated bank account, including but not limited to deposits, withdrawals, and transfers.
 - To validate the above transactions before confirmation.
 - To provide sub-accounts that the user can create within their overall simulated account.
@@ -70,11 +70,11 @@ The Bank Account Simulator will operate under the following design constraints:
 8. **Testing:** Automated unit tests shall be implemented using JUnit where
    applicable.
 
-## 3. Solution 
-Two possible designs were considered for the Bank Account Simulator so far. Both designs use the required Model View Controller architecture but they differ in how application responsibilities are separated. The designs were evaluated according to testability, separation of concerns, reliability and maintainability, and ability to support the required testing techniques. These techniques include path testing, data-flow testing, integration testing, boundary-value analysis, equivalence-class testing, decision-table testing, state-transition testing, and use-case testing. 
+## 3. Solution
+Two possible designs were considered for the Bank Account Simulator so far. Both designs use the required Model View Controller architecture but they differ in how application responsibilities are separated. The designs were evaluated according to testability, separation of concerns, reliability and maintainability, and ability to support the required testing techniques. These techniques include path testing, data-flow testing, integration testing, boundary-value analysis, equivalence-class testing, decision-table testing, state-transition testing, and use-case testing.
 ### 3.1 Solution 1: Basic MVC Design
 #### 3.1.1 Design Description
-The first solution uses a basic MVC architecture. 
+The first solution uses a basic MVC architecture.
 The View provides a simple interface through which the user can:
 - log in
 - create or select accounts
@@ -90,13 +90,13 @@ The Controller receives user requests from the View and contains the majority of
 - determines whether an operation should be accepted or rejected.
 - Coordinating account updates and transaction history
 
-The Model stores application data including: users, accounts, balances, sub-accounts, and transaction history. Successful operations performed through the Controller update the corresponding Model data. 
+The Model stores application data including: users, accounts, balances, sub-accounts, and transaction history. Successful operations performed through the Controller update the corresponding Model data.
 
 #### 3.1.2 Testing Advantages
-Solution 1 provides useful opportunities for testing. Because the application follows MVC, Model and Controller logic can be tested separately of the user interface. Deposit, withdrawal, and transfer amounts provide good inputs for boundary-value analysis and equivalence-class testing. Transaction processing also contains conditional branches that make it possible to perform path testing and decision table testing. 
+Solution 1 provides useful opportunities for testing. Because the application follows MVC, Model and Controller logic can be tested separately of the user interface. Deposit, withdrawal, and transfer amounts provide good inputs for boundary-value analysis and equivalence-class testing. Transaction processing also contains conditional branches that make it possible to perform path testing and decision table testing.
 
-#### 3.1.3 Weaknesses: 
-The main weakness of Solution 1 is that too much responsibility is concentrated in the Controller. The Controller is responsible for authentication, transaction validation, transaction processing, balance checking, account management, and transaction history management. This makes unit testing less isolated because everything is mixed together. Validation rules are also harder to test independently because they are not separated into their own component. Integration testing becomes less clearly divided because many application responsibilities depend on the same Controller. Another limitation is that although transaction history is stored, transactions are not represented as strongly separated objects or states. It becomes more difficult to examine and test the lifecycle of a transaction. State transition testing is also limited as this design doesn’t have enough account states to test. 
+#### 3.1.3 Weaknesses:
+The main weakness of Solution 1 is that too much responsibility is concentrated in the Controller. The Controller is responsible for authentication, transaction validation, transaction processing, balance checking, account management, and transaction history management. This makes unit testing less isolated because everything is mixed together. Validation rules are also harder to test independently because they are not separated into their own component. Integration testing becomes less clearly divided because many application responsibilities depend on the same Controller. Another limitation is that although transaction history is stored, transactions are not represented as strongly separated objects or states. It becomes more difficult to examine and test the lifecycle of a transaction. State transition testing is also limited as this design doesn’t have enough account states to test.
 
 
 ### 3.2 Solution 2: Improved MVC Design
@@ -169,7 +169,92 @@ From a software testing perspective, the final solution provides the following a
 | Automated JUnit tests | Supports repeatable testing and regression testing. |
 
 The final solution was therefore selected because it satisfies the functional requirements while providing a modular architecture suitable for the application of the software testing techniques required by the project.
+
 #### 3.3.1 Components
+
+The Bank Account Simulator follows the Model–View–Controller (MVC) architectural pattern with an additional service layer. The application consists of 12 Java source files with defined responsibilities to improve modularity, maintainability, and testability.
+
+| Component | Layer | Responsibility | Testing Method |
+|---|---|---|---|
+| `App.java` | Application | Initializes application components and starts the simulator. | Automated application tests and manual execution. |
+| `BankView.java` | View | Displays menus, collects user input, and presents results and error messages. | Manual use case and integration testing. |
+| `BankController.java` | Controller | Coordinates user requests and interactions between the View and service layer. | Manual integration and use case testing. |
+| `BankAccount.java` | Model | Represents bank accounts, balances, and transaction history. | Unit and integration testing. |
+| `User.java` | Model | Represents user information used for authentication. | Indirect testing through application and authentication workflows. |
+| `Transaction.java` | Model | Represents individual banking transactions. | Unit and integration testing. |
+| `TransactionResult.java` | Model | Represents the outcome of a transaction operation. | Indirect unit testing through transaction validation. |
+| `TransactionType.java` | Model | Defines the supported transaction types. | Indirect testing through transaction processing. |
+| `AccountService.java` | Service | Handles account creation, retrieval, and management. | Unit and integration testing. |
+| `AuthenticationService.java` | Service | Handles credential validation and authentication. | Unit testing. |
+| `TransactionService.java` | Service | Processes deposits, withdrawals, and transfers. | Unit and integration testing. |
+| `TransactionValidator.java` | Service | Validates transaction requests before execution. | Unit and integration testing. |
+
+**Component Interaction**
+
+The App initializes the application components and starts the BankController. The BankView collects user input and displays application results, while the BankController coordinates authentication, account management, and transaction processing through the service layer.
+
+The TransactionService uses the TransactionValidator to validate transaction requests before execution. The model components represent the users, accounts, transactions, transaction types, and transaction results.
+
+Separating these responsibilities allows individual components to be tested independently and supports integration testing to verify that components interact correctly. This architecture also simplifies debugging, regression testing, and future maintenance.
+
+Further details regarding the testing procedures and results are provided in `TESTING.md`.
+
+**Final System Architecture**
+
+```mermaid
+flowchart TD
+    U[User - Console]
+    APP[App.java]
+    V[BankView.java]
+    C[BankController.java]
+
+    subgraph Services[Service Layer]
+        AS[AuthenticationService.java]
+        ACS[AccountService.java]
+        TS[TransactionService.java]
+        TV[TransactionValidator.java]
+    end
+
+    subgraph Models[Model Layer]
+        UM[User.java]
+        BA[BankAccount.java]
+        T[Transaction.java]
+        TT[TransactionType.java]
+        TR[TransactionResult.java]
+    end
+
+    APP -->|Starts| C
+    U <--> V
+    V <-->|Input and output| C
+
+    C --> AS
+    C --> ACS
+    C --> TS
+
+    TS --> TV
+
+    AS --> UM
+    ACS --> UM
+    ACS --> BA
+
+    TS --> BA
+    TS --> T
+    TS --> TT
+    TS --> TR
+
+    TV --> BA
+    TV --> TR
+
+    C --> UM
+    C --> BA
+    C --> T
+    C --> TR
+```
+
+*Fig. 3. Final architecture of the Bank Account Simulator.*
+
+The block diagram illustrates the interaction between the application, View, Controller, service layer, and model components. This separation of responsibilities supports independent component testing and integration testing of the application workflows.
+
 
 #### 3.3.2 Environmental, Societal, Safety and Economic Consideration - Ethan
 
@@ -230,16 +315,209 @@ Detailed test requirements, individual test cases, control-flow graphs, data-flo
 - Accounts and histories are stored in memory.
 - Authentication and account ownership are enforced through the Controller and AccountService.
 - There is no database-backed transaction rollback mechanism for unexpected runtime failures.
-### 4 Team Work - Jeremiah
+
+
+### 4 Team Work
+
+The team collaborated throughout the project using Discord for communication, meetings, task allocation, and progress reviews. GitHub was used for version control, collaborative development, documentation, and code integration. Responsibilities were distributed among the three team members: Jeremiah, Robert, and Ethan.
+
 #### 4.1 Meeting 1
+
+**Time:** September 13, 2026, 2:12 PM to 2:24 PM\
+**Duration:** 12 minutes\
+**Platform:** Discord\
+**Agenda:** Project selection, problem definition, and distribution of project tasks.
+
+| Team Member | Previous Task | Completion State | Next Task |
+|---|---|---|---|
+| Jeremiah | N/A | N/A | Repository setup and constraints (Section 2.2.3) |
+| Robert | N/A | N/A | Functional requirements (Section 2.2.1) |
+| Ethan | N/A | N/A | Design objectives (Section 2.2.2) |
+
+**Discussion and outcomes:**
+
+- Selected the Bank Account Simulator as the project topic.
+- Discussed project feasibility and suitability for software testing.
+- Created a shared document for the problem definition.
+- Coordinated the preparation of the first project deliverable.
+
+**Follow-up activities:**
+
+- Jeremiah created the GitHub repository and coordinated collaborator access.
+- The team clarified that an ATM-style interface was sufficient because the primary focus was software testing.
+- The problem definition was updated, and the repository link and commit hash were communicated to the instructor.
+
 #### 4.2 Meeting 2
+
+**Time:** October 8, 2026, 6:59 PM to approximately 8:59 PM\
+**Duration:** Approximately 2 hours\
+**Platform:** Discord\
+**Agenda:** Review of design requirements and evaluation of alternative solutions.
+
+| Team Member | Previous Task | Completion State | Next Task |
+|---|---|---|---|
+| Jeremiah | Repository setup and constraints | Completed | Solution 2 documentation |
+| Robert | Functional requirements | Reviewed | Contribute to solution design |
+| Ethan | Design objectives | Reviewed | Contribute to solution design |
+
+**Discussion and outcomes:**
+
+- Discussed alternative solutions for the Bank Account Simulator.
+- Evaluated the functionality, testability, and limitations of the proposed designs.
+- Discussed separating the application into View, Controller, authentication, account management, and transaction components.
+- Developed a preliminary architectural diagram.
+- Coordinated the completion of Sections 3.1 and 3.2.
+
+**Follow-up activities:**
+
+- Completed the proposed solution documentation.
+- Jeremiah committed Section 3.2 and communicated the report link to the instructor.
+
 #### 4.3 Meeting 3
-   - Deadline of Nov 11 - 27 = coding and completion of our individual branches 
-   - next meeting - November 27 Friday 
-   - by december 2 - section 3.3 done, Testing.md
-   - by december 7 but hopefully earlier - video presentation, Report.md
+
+**Time:** November 11, 2026, 7:14 PM to approximately 8:14 PM\
+**Duration:** Approximately 1 hour\
+**Platform:** Discord\
+**Agenda:** Implementation planning, distribution of development responsibilities, and establishment of project deadlines.
+
+| Team Member | Previous Task | Completion State | Next Task |
+|---|---|---|---|
+| Jeremiah | Solution 2 documentation | Completed | BankView, BankController, use case testing, and integration testing |
+| Robert | Solution design | Reviewed | Assigned component development, boundary value analysis, equivalence class, path, and data flow testing |
+| Ethan | Solution design | Reviewed | Assigned component development, decision table testing, and state transition testing |
+
+**Discussion and outcomes:**
+
+- Distributed development and testing responsibilities among the team members.
+- Coordinated the use of individual GitHub branches.
+- Shared repository cloning instructions.
+- Planned component testing, code integration, and completion of the remaining deliverables.
+
+**Planned milestones:**
+
+| Date | Milestone |
+|---|---|
+| November 11–27, 2026 | Implementation and completion of individual development branches |
+| November 27, 2026 | Planned follow-up meeting and progress review |
+| December 2, 2026 | Target completion of Section 3.3 and TESTING.md |
+| December 7, 2026 | Target completion of REPORT.md and video presentation |
+
+The team continued communicating through Discord during development to provide progress updates, coordinate testing, and adjust internal deadlines when necessary.
+
+#### 4.4 Meeting 4
+
+**Time:** December 2, 2026, 7:15 PM to 7:37 PM\
+**Duration:** 22 minutes\
+**Platform:** Discord\
+**Agenda:** Review of implementation progress, component integration, testing, and final project deliverables.
+
+| Team Member | Previous Task | Completion State | Next Task |
+|---|---|---|---|
+| Jeremiah | BankView, BankController, use case testing, and integration testing | In progress | Complete testing documentation, component descriptions, and teamwork section |
+| Robert | Component implementation and assigned testing activities | Integration progress reported | Finalize assigned testing and documentation |
+| Ethan | Component implementation and assigned testing activities | Additional unit tests completed | Finalize assigned testing, test summary, and report sections |
+
+**Discussion and outcomes:**
+
+- Reviewed the progress of individual development branches.
+- Discussed component integration and implementation differences.
+- Reviewed automated testing progress and additional unit tests.
+- Reviewed the instructor's requirements for Section 3.3.
+- Coordinated the completion of the final solution documentation and remaining project deliverables.
+
+**Follow-up activities:**
+
+- Complete the remaining component integration and testing activities.
+- Finalize TESTING.md and REPORT.md.
+- Prepare the final project presentation and video recording.
+
 ### 5 Gantt Chart - All of Us
-### 6 Conclusion - Jeremiah
+
+### 6 Conclusion
+
+The Bank Account Simulator was developed to demonstrate the application of software engineering, testing, and validation principles to a simulated banking system. The application supports user authentication, account management, deposits, withdrawals, transfers, and transaction history.
+
+The final solution uses the Model–View–Controller (MVC) architectural pattern with an additional service layer. This separation of responsibilities improves modularity, maintainability, and testability by allowing individual components to be tested independently and collectively.
+
+The team applied automated unit testing, integration testing, and manual use case testing to evaluate the functionality and reliability of the application. The testing activities verified successful banking operations, invalid input handling, insufficient funds validation, and the preservation of account balances when transactions were rejected.
+
+The project also demonstrated the importance of teamwork, version control, collaborative development, and systematic testing throughout the software development lifecycle.
+
+Although the application has limitations, including the absence of persistent database storage and production-level security, it provides a functional prototype for demonstrating software testing and validation techniques. Future improvements could include persistent data storage, enhanced authentication, and a graphical user interface.
+
 ### References
 ### Appendix
-#### Run instructions - Jeremiah
+
+#### Run Instructions
+
+The Bank Account Simulator is a Java-based console application developed using Java 21 and Apache Maven.
+
+**Prerequisites**
+
+- Java Development Kit (JDK) 21.
+- Apache Maven.
+- Access to the project GitHub repository.
+- A terminal or the configured VS Code Dev Container.
+
+**1. Compile the Application**
+
+Open a terminal in the project root directory containing the `pom.xml` file and execute:
+
+```bash
+mvn clean compile
+```
+
+A successful compilation displays `BUILD SUCCESS`.
+
+**2. Run the Application**
+
+Execute the following command:
+
+```bash
+java -cp target/classes ca.uregina.ense375.bank.App
+```
+
+The application displays the Bank Account Simulator menu with the following options:
+
+1. Login
+2. Create Account
+3. View Balance
+4. Deposit
+5. Withdraw
+6. Transfer
+7. Transaction History
+8. Logout
+
+**3. Login Credentials**
+
+The application provides a predefined demonstration account for testing purposes.
+
+- Username: `demo`
+- Password: `Password123!`
+
+Select option 1 and enter the demonstration credentials to access the banking functionality.
+
+**4. Execute Automated Tests**
+
+To execute the automated JUnit 5 tests, run:
+
+```bash
+mvn test
+```
+
+During the verification performed on December 3, 2026, the following results were obtained:
+
+| Metric | Result |
+|---|---:|
+| Tests executed | 146 |
+| Tests passed | 146 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Pass rate | 100% |
+
+Detailed testing procedures and results are documented in [TESTING.md](TESTING.md).
+
+**5. Stop the Application**
+
+Press `Ctrl + C` in the terminal to terminate the application.
