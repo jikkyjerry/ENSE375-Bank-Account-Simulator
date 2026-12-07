@@ -451,7 +451,47 @@ The team continued communicating through Discord during development to provide p
 - Finalize TESTING.md and REPORT.md.
 - Prepare the final project presentation and video recording.
 
-### 5 Gantt Chart - All of Us
+### 5 Gantt Chart
+
+The following Gantt chart illustrates the development timeline of the Bank Account Simulator project, including requirements analysis, solution design, implementation, testing, integration, documentation, and presentation preparation.
+
+The timeline was reconstructed using team meeting records, project milestones, and GitHub commit history.
+
+```mermaid
+gantt
+    title Bank Account Simulator - Project Timeline
+    dateFormat YYYY-MM-DD
+    axisFormat %b %d
+
+    section Planning and Design
+    Project initialization       :done, 2026-09-17, 1d
+    Requirements analysis        :done, 2026-09-17, 2026-09-24
+    Solution design              :done, 2026-10-08, 1d
+
+    section Implementation
+    Development planning         :done, 2026-11-11, 1d
+    Individual development       :done, 2026-11-12, 2026-12-03
+    Component integration        :done, 2026-12-01, 2026-12-03
+
+    section Testing
+    Unit testing                 :done, 2026-11-12, 2026-12-03
+    Use case and integration testing :done, 2026-12-03, 1d
+    Testing documentation        :done, 2026-12-03, 2026-12-04
+    Final automated verification :done, 2026-12-06, 1d
+
+    section Final Deliverables
+    Report finalization          :active, 2026-12-03, 2026-12-07
+    Presentation preparation     :active, 2026-12-06, 2026-12-07
+    Final submission target      :milestone, 2026-12-07, 0d
+```
+
+*Fig. 4. Project development and testing timeline.*
+
+The original implementation deadline was November 27, 2026, while the target completion date for Section 3.3 and TESTING.md was December 2, 2026. Implementation, integration, and testing activities continued into early December.
+
+The team used individual GitHub branches, pull requests, Discord meetings, and automated testing to coordinate development and monitor project progress.
+
+The final automated verification resulted in 146 successful tests, with no failures, errors, or skipped tests.
 ### 6 Conclusion
 
 The Bank Account Simulator was developed to demonstrate the application of software engineering, testing, and validation principles to a simulated banking system. The application supports user authentication, account management, deposits, withdrawals, transfers, and transaction history.
