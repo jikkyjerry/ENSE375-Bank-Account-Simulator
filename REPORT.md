@@ -479,10 +479,12 @@ gantt
     Testing documentation        :done, 2026-12-03, 2026-12-04
     Final automated verification :done, 2026-12-06, 1d
 
-    section Final Deliverables
-    Report finalization          :active, 2026-12-03, 2026-12-07
-    Presentation preparation     :active, 2026-12-06, 2026-12-07
-    Final submission target      :milestone, 2026-12-07, 0d
+        section Final Deliverables
+    Report finalization      :done, 2026-12-03, 2026-12-07
+    Presentation recording   :done, 2026-12-06, 2026-12-07
+    Jeremiah's recording     :done, 2026-12-07, 1d
+    Final video compilation  :done, 2026-12-07, 1d
+    Final submission target  :milestone, 2026-12-07, 0d
 ```
 
 *Fig. 4. Project development and testing timeline.*
